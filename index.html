@@ -272,6 +272,18 @@ footer a{color:var(--muted);text-decoration:underline}
   </div>
 </div>
 
+<div class="sheet" id="tokenSheet" hidden>
+  <div class="sheet-card">
+    <h2>Enable Scan from phone</h2>
+    <p class="sub">Paste a GitHub fine-grained token with <strong>Actions: Read and write</strong> on the <code>giveaway-hunter</code> repo. Stored only on this phone. Used to start cloud scans — never sent to Whatnot.</p>
+    <div class="field"><label>GitHub token</label><input id="tokenInput" type="password" autocomplete="off" placeholder="github_pat_…"></div>
+    <div class="sheet-actions">
+      <button type="button" class="btn" id="tokenCancel">Cancel</button>
+      <button type="button" class="btn primary" id="tokenSave">Save &amp; Scan</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (() => {
   const DATA_URLS = [
@@ -738,18 +750,6 @@ footer a{color:var(--muted);text-decoration:underline}
   }, 180000);
 })();
 </script>
-
-<div class="sheet" id="tokenSheet" hidden>
-  <div class="sheet-card">
-    <h2>Enable Scan from phone</h2>
-    <p class="sub">Paste a GitHub fine-grained token with <strong>Actions: Read and write</strong> on the <code>giveaway-hunter</code> repo. Stored only on this phone. Used to start cloud scans — never sent to Whatnot.</p>
-    <div class="field"><label>GitHub token</label><input id="tokenInput" type="password" autocomplete="off" placeholder="github_pat_…"></div>
-    <div class="sheet-actions">
-      <button type="button" class="btn" id="tokenCancel">Cancel</button>
-      <button type="button" class="btn primary" id="tokenSave">Save &amp; Scan</button>
-    </div>
-  </div>
-</div>
 
 </body>
 </html>
