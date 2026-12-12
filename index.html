@@ -197,7 +197,7 @@ footer a{color:var(--muted);text-decoration:underline}
     </div>
   </div>
   <div class="stats">
-    <div class="stat"><b id="statActive">—</b><span>Active</span></div>
+    <div class="stat"><b id="statActive">—</b><span>Listings</span></div>
     <div class="stat"><b id="statUpdated" style="font-size:13px;padding-top:4px">—</b><span>Updated</span></div>
     <div class="stat"><b id="statSource" style="font-size:13px;padding-top:4px">—</b><span>Source</span></div>
   </div>
@@ -457,6 +457,7 @@ footer a{color:var(--muted);text-decoration:underline}
           ${seller ? `<span>${escapeHtml(seller)}</span>` : ''}
           ${entries != null ? `<span>${entries} entries</span>` : ''}
           ${item.showTitle ? `<span>${escapeHtml(item.showTitle)}</span>` : ''}
+          ${item.verification === 'listing' ? '<span>Listing detected · round not confirmed</span>' : item.verification === 'live-round' ? '<span>Live round confirmed</span>' : ''}
           ${item.source === 'manual' ? '<span>Manual</span>' : ''}
         </div>
         <div class="actions">
@@ -497,7 +498,7 @@ footer a{color:var(--muted);text-decoration:underline}
         <div class="card" style="margin-top:12px">
           <div class="prize" style="margin-bottom:6px">Data accuracy</div>
           <p style="font-size:13px;color:var(--muted);line-height:1.5">
-            Prize titles and show links come from the last successful scan. Viewer counts are the live-show count at scan time. Entry counts appear only when the scanner observed them. Missing values show as “—”. Ended giveaways are removed or marked ended by the scanner.
+            Prize titles and show links come from Whatnot's live-show listings. A listing can exist before a seller starts its giveaway round, so check the show before entering. Whatnot currently blocks the scanner's anonymous live-round feed. Viewer counts are from the last scan.
           </p>
         </div>`;
       $('clearMarks')?.addEventListener('click', () => {
@@ -548,7 +549,7 @@ footer a{color:var(--muted);text-decoration:underline}
       html += `<div class="notice"><strong>Data may be stale.</strong> Last successful scan was ${timeAgo(state.data.status?.lastScanOkAt)}. The cloud scanner normally updates about every 10 minutes.</div>`;
     }
     if (!items.length) {
-      html += `<div class="state"><h3>No active giveaways</h3><p>The latest scan found none, or your filters hide them. Giveaways usually last under 5 minutes — refresh after the next scan.</p></div>`;
+      html += `<div class="state"><h3>No giveaway listings found</h3><p>The latest scan found none, or your filters hide them. Giveaways usually last under 5 minutes — refresh after the next scan.</p></div>`;
     } else {
       const byCat = {};
       for (const it of items) {
