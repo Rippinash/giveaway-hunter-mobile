@@ -1,12 +1,13 @@
 {
   "name": "Giveaway Hunter",
   "short_name": "Giveaway Hunter",
-  "description": "A mobile-friendly Whatnot giveaway tracker.",
+  "description": "Live Whatnot giveaways ranked for mobile.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0d1017",
-  "theme_color": "#10131b",
+  "orientation": "portrait-primary",
+  "background_color": "#0b111b",
+  "theme_color": "#0b111b",
   "icons": [
     {
       "src": "icons/icon.svg",

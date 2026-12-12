@@ -1,26 +1,42 @@
-# Giveaway Hunter — iPhone PWA
+# Giveaway Hunter — Mobile PWA
 
-A standalone, installable mobile web app version of the Giveaway Hunter manual tracker.
+Installable phone app that shows live Whatnot giveaways discovered by the Giveaway Hunter scanner.
 
-## Deploy to GitHub Pages
+## What it does
 
-1. Open **Settings → Pages**.
-2. Under **Build and deployment**, choose **Deploy from a branch**, select `main` and `/ (root)`, then Save.
-3. Wait for GitHub Pages to finish publishing. The site URL will be `https://rippinash.github.io/giveaway-hunter-mobile/`.
+- Loads **real** giveaway data published by the main scanner (`state.json`).
+- Ranks by priority: Buyer Appreciation → Gift cards → Pokémon → NeeDoh → Other, then lowest viewer count.
+- Shows prize title, category, viewer count, seller, and a direct link to the Whatnot show.
+- Search, category filters, “Unentered only”, mark entered (stored on device).
+- Manual add for rooms the scan has not listed yet.
+- Clear loading / empty / stale / offline states.
+- Designed for phone screens (sticky header, bottom nav, safe areas).
 
 ## Install on iPhone
 
-1. Open the published URL in **Safari** (not Chrome).
-2. Tap **Share** → **Add to Home Screen** → **Add**.
-3. Launch Giveaway Hunter from the new Home Screen icon.
+1. Open the published URL in **Safari**.
+2. Share → **Add to Home Screen** → Add.
+3. Launch from the home-screen icon.
 
-## Current functionality and limits
+## Deploy (GitHub Pages)
 
-- Add Whatnot live-room links, giveaway titles, seller names, categories, and viewer counts.
-- Prioritize Buyer → Gift cards → Pokémon → NeeDoh → Other; lowest known viewer count sorts first within a category.
-- Search, filter, mark entered, remove, export, and import backups.
-- Stores the list in this browser/device's local storage. It does **not** sync between devices.
-- This PWA does **not** automatically read Whatnot's live page, inspect its WebSocket, detect giveaways, or refresh viewer counts. A mobile browser page cannot access a separate Whatnot tab's private page data. Automatic discovery requires a separate permitted data source/backend or a supported companion workflow.
-- No automatic giveaway entries or purchases.
+1. Settings → Pages → Deploy from branch `main` / root.
+2. Site: `https://rippinash.github.io/giveaway-hunter-mobile/`
 
-This is a separate app package. It does not modify the existing `giveaway-hunter` website or browser-extension files.
+## Data source
+
+The mobile app does **not** call Whatnot GraphQL from the browser (CORS blocks it). It reads the public results of the main project:
+
+- https://rippinash.github.io/giveaway-hunter/data/state.json
+
+To refresh discoveries, run a scan from the [desktop scanner](https://rippinash.github.io/giveaway-hunter/) (or the repository workflow). Then tap **Refresh** in this app.
+
+Entry counts appear only when the scanner observed them. Missing values are shown as “—”.
+
+## Limits
+
+- No background scan inside the PWA.
+- No automatic giveaway entry or purchases.
+- Marks and manual list stay on this device (localStorage).
+
+This package does not modify the main `giveaway-hunter` repository.
