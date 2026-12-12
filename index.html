@@ -213,7 +213,8 @@ footer a{color:var(--muted);text-decoration:underline}
     <button class="chip" id="chipBag" type="button" aria-pressed="false">BAG</button>
     <button class="chip" id="chipGift" type="button" aria-pressed="false">Gift cards</button>
     <button class="chip" id="chipPoke" type="button" aria-pressed="false">Pokémon</button>
-    <button class="chip scan" id="refreshBtn" type="button">Refresh</button>
+    <button class="chip scan" id="scanBtn" type="button">Scan</button>
+    <button class="chip" id="refreshBtn" type="button">Refresh</button>
   </div>
 </div>
 
@@ -486,7 +487,7 @@ footer a{color:var(--muted);text-decoration:underline}
           <strong>How this app works</strong><br>
           Live giveaways come from the Giveaway Hunter scanner (public Whatnot GraphQL + on-demand GitHub Actions). This mobile app loads the published results, ranks them, and stores your entered marks on this device only.
           <br><br>
-          Automatic discovery cannot run fully inside Safari because Whatnot’s GraphQL does not send CORS headers that allow browser calls from this origin. Scanning is performed by the desktop/hosted scanner; press <strong>Refresh</strong> here to pull the latest published results.
+          Tap <strong>Scan</strong> to start a cloud scan from this phone (one-time GitHub token). Scans also run automatically every 10 minutes. Only <em>active</em> giveaways (currently running rounds) are listed — not every shop listing. Tap <strong>Refresh</strong> to reload results.
         </div>
         <div class="card">
           <div class="prize" style="margin-bottom:10px">Preferences</div>
@@ -601,6 +602,92 @@ footer a{color:var(--muted);text-decoration:underline}
   wireCatChip('chipGift', 'giftcard');
   wireCatChip('chipPoke', 'pokemon');
 
+
+  const TOKEN_KEY = 'gh-mobile-scan-token-v1';
+  const SCAN_OWNER = 'Rippinash';
+  const SCAN_REPO = 'giveaway-hunter';
+  const SCAN_WORKFLOW = 'scan.yml';
+
+  function getToken() {
+    try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; }
+  }
+  function setToken(t) {
+    try {
+      if (t) localStorage.setItem(TOKEN_KEY, t);
+      else localStorage.removeItem(TOKEN_KEY);
+    } catch {}
+  }
+
+  async function triggerCloudScan() {
+    let token = getToken();
+    if (!token) {
+      $('tokenSheet').hidden = false;
+      return;
+    }
+    setStatus('scan', 'Starting scan…');
+    $('scanBtn').disabled = true;
+    try {
+      const res = await fetch(
+        `https://api.github.com/repos/${SCAN_OWNER}/${SCAN_REPO}/actions/workflows/${SCAN_WORKFLOW}/dispatches`,
+        {
+          method: 'POST',
+          headers: {
+            Authorization: 'Bearer ' + token,
+            Accept: 'application/vnd.github+json',
+            'X-GitHub-Api-Version': '2022-11-28',
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ ref: 'main' }),
+        }
+      );
+      if (res.status === 401 || res.status === 403) {
+        setToken('');
+        alert('Token rejected. Please save a new token with Actions write on giveaway-hunter.');
+        $('tokenSheet').hidden = false;
+        setStatus('err', 'Auth failed');
+        return;
+      }
+      if (res.status !== 204 && !res.ok) {
+        const t = await res.text().catch(() => '');
+        throw new Error('GitHub ' + res.status + ' ' + t.slice(0, 120));
+      }
+      setStatus('scan', 'Scanning…');
+      // Poll for updated state for up to ~3 minutes
+      const started = Date.now();
+      const prev = state.data?.status?.lastScanOkAt || state.data?.generatedAt;
+      while (Date.now() - started < 180000) {
+        await new Promise((r) => setTimeout(r, 12000));
+        await fetchState();
+        const now = state.data?.status?.lastScanOkAt || state.data?.generatedAt;
+        if (now && now !== prev) {
+          setStatus('ok', 'Scan done');
+          return;
+        }
+      }
+      setStatus('warn', 'Scan still running');
+    } catch (e) {
+      setStatus('err', 'Scan failed');
+      alert('Could not start scan: ' + (e.message || e));
+    } finally {
+      $('scanBtn').disabled = false;
+    }
+  }
+
+  $('scanBtn').addEventListener('click', triggerCloudScan);
+  $('tokenCancel').addEventListener('click', () => { $('tokenSheet').hidden = true; });
+  $('tokenSheet').addEventListener('click', (e) => { if (e.target === $('tokenSheet')) $('tokenSheet').hidden = true; });
+  $('tokenSave').addEventListener('click', () => {
+    const t = $('tokenInput').value.trim();
+    if (!t.startsWith('github_pat_') && !t.startsWith('ghp_')) {
+      alert('Paste a GitHub personal access token.');
+      return;
+    }
+    setToken(t);
+    $('tokenSheet').hidden = true;
+    $('tokenInput').value = '';
+    triggerCloudScan();
+  });
+
   $('refreshBtn').addEventListener('click', fetchState);
 
   document.querySelectorAll('.nav [data-tab]').forEach((btn) => {
@@ -651,5 +738,18 @@ footer a{color:var(--muted);text-decoration:underline}
   }, 180000);
 })();
 </script>
+
+<div class="sheet" id="tokenSheet" hidden>
+  <div class="sheet-card">
+    <h2>Enable Scan from phone</h2>
+    <p class="sub">Paste a GitHub fine-grained token with <strong>Actions: Read and write</strong> on the <code>giveaway-hunter</code> repo. Stored only on this phone. Used to start cloud scans — never sent to Whatnot.</p>
+    <div class="field"><label>GitHub token</label><input id="tokenInput" type="password" autocomplete="off" placeholder="github_pat_…"></div>
+    <div class="sheet-actions">
+      <button type="button" class="btn" id="tokenCancel">Cancel</button>
+      <button type="button" class="btn primary" id="tokenSave">Save &amp; Scan</button>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
