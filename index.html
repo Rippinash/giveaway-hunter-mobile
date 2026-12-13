@@ -120,6 +120,7 @@ main{padding:14px 16px 24px;max-width:640px;margin:0 auto}
 }
 .viewers svg{width:13px;height:13px;opacity:.7}
 .prize{font-size:15.5px;font-weight:600;line-height:1.3;margin-bottom:6px;letter-spacing:-.01em}
+.prize-description{font-size:13px;color:var(--muted);line-height:1.45;margin:-1px 0 9px;white-space:pre-line}
 .meta{font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 12px;margin-bottom:12px}
 .meta span{display:inline-flex;align-items:center;gap:4px}
 .actions{display:flex;gap:8px}
@@ -197,7 +198,7 @@ footer a{color:var(--muted);text-decoration:underline}
     </div>
   </div>
   <div class="stats">
-    <div class="stat"><b id="statActive">—</b><span>Listings</span></div>
+    <div class="stat"><b id="statActive">—</b><span>Live rounds</span></div>
     <div class="stat"><b id="statUpdated" style="font-size:13px;padding-top:4px">—</b><span>Updated</span></div>
     <div class="stat"><b id="statSource" style="font-size:13px;padding-top:4px">—</b><span>Source</span></div>
   </div>
@@ -439,6 +440,7 @@ footer a{color:var(--muted);text-decoration:underline}
   function renderCard(item) {
     const cat = item.category || 'other';
     const prize = item.prize || item.title || 'Giveaway';
+    const prizeDescription = item.prizeDescription && item.prizeDescription.trim().toLowerCase() !== String(prize).trim().toLowerCase() ? item.prizeDescription : '';
     const viewers = Number.isFinite(item.viewers) ? item.viewers : null;
     const seller = item.seller ? (item.seller.startsWith('@') ? item.seller : '@' + item.seller) : '';
     const entries = Number.isFinite(item.entryCount) ? item.entryCount : (Number.isFinite(item.entries) ? item.entries : null);
@@ -453,6 +455,7 @@ footer a{color:var(--muted);text-decoration:underline}
           </span>
         </div>
         <div class="prize">${escapeHtml(prize)}</div>
+        ${prizeDescription ? '<div class="prize-description">' + escapeHtml(prizeDescription) + '</div>' : ''}
         <div class="meta">
           ${seller ? `<span>${escapeHtml(seller)}</span>` : ''}
           ${entries != null ? `<span>${entries} entries</span>` : ''}
@@ -498,7 +501,7 @@ footer a{color:var(--muted);text-decoration:underline}
         <div class="card" style="margin-top:12px">
           <div class="prize" style="margin-bottom:6px">Data accuracy</div>
           <p style="font-size:13px;color:var(--muted);line-height:1.5">
-            Prize titles and show links come from Whatnot's live-show listings. A listing can exist before a seller starts its giveaway round, so check the show before entering. Whatnot currently blocks the scanner's anonymous live-round feed. Viewer counts are from the last scan.
+            The scanner lists a giveaway only when Whatnot reports its listing as RUNNING or the live auction feed identifies its exact product. Published listings alone are not treated as active rounds. Prize descriptions are shown when Whatnot provides them. Viewer counts are from the last scan.
           </p>
         </div>`;
       $('clearMarks')?.addEventListener('click', () => {
@@ -549,7 +552,7 @@ footer a{color:var(--muted);text-decoration:underline}
       html += `<div class="notice"><strong>Data may be stale.</strong> Last successful scan was ${timeAgo(state.data.status?.lastScanOkAt)}. The cloud scanner normally updates about every 10 minutes.</div>`;
     }
     if (!items.length) {
-      html += `<div class="state"><h3>No giveaway listings found</h3><p>The latest scan found none, or your filters hide them. Giveaways usually last under 5 minutes — refresh after the next scan.</p></div>`;
+      html += `<div class="state"><h3>No giveaway listings found</h3><p>No giveaway round is confirmed in the latest scan. Giveaways usually last only a few minutes; refresh after the next scan.</p></div>`;
     } else {
       const byCat = {};
       for (const it of items) {
